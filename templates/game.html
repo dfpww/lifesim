@@ -2,16 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>LifeSim</title>
   <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body class="game-page">
 
-  <!-- ===== MAIN GAME LAYOUT ===== -->
-  <div class="game-layout">
+  <!-- ===== DESKTOP LAYOUT ===== -->
+  <div class="game-layout desktop-only">
 
-    <!-- LEFT PANEL: Stats & Info -->
+    <!-- LEFT: Stats & Info -->
     <aside class="panel-left">
       <div class="char-card">
         <div class="char-avatar" id="charAvatar">👶</div>
@@ -25,62 +27,29 @@
         </div>
       </div>
 
-      <!-- Stats -->
       <div class="stats-card">
         <h3 class="section-title">Stats</h3>
-        <div class="stat-row">
-          <span class="stat-icon">❤️</span>
-          <div class="stat-bar-wrap">
-            <div class="stat-bar"><div class="stat-fill health-fill" id="healthBar" style="width:0%"></div></div>
-          </div>
-          <span class="stat-val" id="healthVal">0</span>
-        </div>
-        <div class="stat-row">
-          <span class="stat-icon">😊</span>
-          <div class="stat-bar-wrap">
-            <div class="stat-bar"><div class="stat-fill happy-fill" id="happyBar" style="width:0%"></div></div>
-          </div>
-          <span class="stat-val" id="happyVal">0</span>
-        </div>
-        <div class="stat-row">
-          <span class="stat-icon">🧠</span>
-          <div class="stat-bar-wrap">
-            <div class="stat-bar"><div class="stat-fill smarts-fill" id="smartsBar" style="width:0%"></div></div>
-          </div>
-          <span class="stat-val" id="smartsVal">0</span>
-        </div>
-        <div class="stat-row">
-          <span class="stat-icon">✨</span>
-          <div class="stat-bar-wrap">
-            <div class="stat-bar"><div class="stat-fill looks-fill" id="looksBar" style="width:0%"></div></div>
-          </div>
-          <span class="stat-val" id="looksVal">0</span>
-        </div>
-        <div class="money-row">
-          <span>💰</span>
-          <span id="moneyVal">$0</span>
-        </div>
-        <div class="debt-row" id="debtRow" style="display:none">
-          <span>💸</span>
-          <span id="debtVal">$0 debt</span>
-        </div>
+        <div class="stat-row"><span class="stat-icon">❤️</span><div class="stat-bar-wrap"><div class="stat-bar"><div class="stat-fill health-fill" id="healthBar" style="width:0%"></div></div></div><span class="stat-val" id="healthVal">0</span></div>
+        <div class="stat-row"><span class="stat-icon">😊</span><div class="stat-bar-wrap"><div class="stat-bar"><div class="stat-fill happy-fill" id="happyBar" style="width:0%"></div></div></div><span class="stat-val" id="happyVal">0</span></div>
+        <div class="stat-row"><span class="stat-icon">🧠</span><div class="stat-bar-wrap"><div class="stat-bar"><div class="stat-fill smarts-fill" id="smartsBar" style="width:0%"></div></div></div><span class="stat-val" id="smartsVal">0</span></div>
+        <div class="stat-row"><span class="stat-icon">✨</span><div class="stat-bar-wrap"><div class="stat-bar"><div class="stat-fill looks-fill" id="looksBar" style="width:0%"></div></div></div><span class="stat-val" id="looksVal">0</span></div>
+        <div class="money-row"><span>💰</span><span id="moneyVal">$0</span></div>
+        <div class="debt-row" id="debtRow" style="display:none"><span>💸</span><span id="debtVal">$0 debt</span></div>
       </div>
 
-      <!-- Education / Career -->
-      <div class="info-card" id="eduCareerCard">
+      <div class="info-card">
         <h3 class="section-title">Life</h3>
-        <div id="eduInfo" class="info-line">🎒 In school</div>
+        <div id="eduInfo" class="info-line">🎒 Too young for school</div>
         <div id="careerInfo" class="info-line" style="display:none">💼 Unemployed</div>
       </div>
 
-      <!-- Traits -->
-      <div class="traits-card" id="traitsCard">
+      <div class="traits-card">
         <h3 class="section-title">Traits</h3>
         <div id="traitsList" class="traits-list"></div>
       </div>
     </aside>
 
-    <!-- CENTER PANEL: Life Log -->
+    <!-- CENTER: Life Log -->
     <main class="panel-center">
       <div class="log-header">
         <h3>📜 Life Story</h3>
@@ -91,38 +60,100 @@
       </div>
     </main>
 
-    <!-- RIGHT PANEL: Actions & Relationships -->
+    <!-- RIGHT: Actions -->
     <aside class="panel-right">
-      <!-- AGE UP -->
-      <button class="age-up-btn" id="ageUpBtn" onclick="ageUp()">
-        🎂 Age Up
-      </button>
-
-      <!-- Quick Actions -->
+      <button class="age-up-btn" id="ageUpBtn" onclick="ageUp()">🎂 Age Up</button>
       <div class="quick-actions">
         <button class="quick-btn" onclick="openModal('activitiesModal')">🎯 Activities</button>
         <button class="quick-btn" onclick="openModal('relationsModal')">👥 Relationships</button>
         <button class="quick-btn" id="jobBtn" onclick="openModal('careerModal')" style="display:none">💼 Career</button>
         <button class="quick-btn" id="eduBtn" onclick="openModal('eduModal')" style="display:none">🎓 Education</button>
       </div>
-
-      <!-- Relationships summary -->
       <div class="relations-card">
         <h3 class="section-title">Relationships</h3>
         <div id="relationsSummary">
           <div class="rel-item"><span class="rel-icon">👨</span><span class="rel-name" id="dadName">Dad</span><div class="rel-bar"><div class="rel-fill" id="dadBar" style="width:70%"></div></div></div>
           <div class="rel-item"><span class="rel-icon">👩</span><span class="rel-name" id="momName">Mom</span><div class="rel-bar"><div class="rel-fill" id="momBar" style="width:70%"></div></div></div>
         </div>
-        <div id="spouseRow" class="rel-item" style="display:none">
-          <span class="rel-icon">💑</span><span class="rel-name" id="spouseName"></span>
-          <div class="rel-bar"><div class="rel-fill" id="spouseBar" style="width:85%"></div></div>
-        </div>
+        <div id="spouseRow" class="rel-item" style="display:none"><span class="rel-icon">💑</span><span class="rel-name" id="spouseName"></span><div class="rel-bar"><div class="rel-fill" id="spouseBar" style="width:85%"></div></div></div>
         <div id="childrenRows"></div>
       </div>
     </aside>
   </div>
 
-  <!-- ===== MODALS ===== -->
+  <!-- ===== MOBILE LAYOUT ===== -->
+  <div class="mobile-layout mobile-only">
+
+    <!-- Top bar -->
+    <div class="mob-header">
+      <div class="mob-avatar" id="mobAvatar">👶</div>
+      <div class="mob-info">
+        <div class="mob-name" id="mobName">Loading...</div>
+        <div class="mob-badges">
+          <span class="badge age-badge" id="mobAge">Age 0</span>
+          <span class="badge stage-badge" id="mobStage">Infant</span>
+          <span id="mobFlag">🌍</span>
+        </div>
+      </div>
+      <button class="mob-stats-toggle" onclick="toggleMobStats()" id="statsToggleBtn">📊</button>
+    </div>
+
+    <!-- Collapsible stats panel -->
+    <div class="mob-stats-panel" id="mobStatsPanel">
+      <div class="mob-stats-grid">
+        <div class="mob-stat">
+          <div class="mob-stat-label">❤️ Health</div>
+          <div class="stat-bar"><div class="stat-fill health-fill" id="mHealthBar" style="width:0%"></div></div>
+          <div class="mob-stat-val" id="mHealthVal">0</div>
+        </div>
+        <div class="mob-stat">
+          <div class="mob-stat-label">😊 Happy</div>
+          <div class="stat-bar"><div class="stat-fill happy-fill" id="mHappyBar" style="width:0%"></div></div>
+          <div class="mob-stat-val" id="mHappyVal">0</div>
+        </div>
+        <div class="mob-stat">
+          <div class="mob-stat-label">🧠 Smarts</div>
+          <div class="stat-bar"><div class="stat-fill smarts-fill" id="mSmartsBar" style="width:0%"></div></div>
+          <div class="mob-stat-val" id="mSmartsVal">0</div>
+        </div>
+        <div class="mob-stat">
+          <div class="mob-stat-label">✨ Looks</div>
+          <div class="stat-bar"><div class="stat-fill looks-fill" id="mLooksBar" style="width:0%"></div></div>
+          <div class="mob-stat-val" id="mLooksVal">0</div>
+        </div>
+      </div>
+      <div class="mob-money-row">
+        <span>💰 <strong id="mMoneyVal">$0</strong></span>
+        <span id="mDebtSpan" style="display:none; color:#f87171">💸 <strong id="mDebtVal">$0</strong></span>
+        <span id="mEduSpan" style="color:var(--text-muted); font-size:0.8rem" id="mEduInfo"></span>
+      </div>
+      <div class="mob-traits" id="mobTraits"></div>
+    </div>
+
+    <!-- Life log -->
+    <div class="mob-log" id="mobLog">
+      <div class="log-empty" style="padding: 40px 20px">Tap <strong>Age Up</strong> to begin your life!</div>
+    </div>
+    <div class="mob-log-count" id="mobLogCount"></div>
+
+    <!-- Fixed bottom nav -->
+    <div class="mob-nav">
+      <button class="mob-nav-btn" onclick="openModal('relationsModal')">
+        <span>👥</span><label>People</label>
+      </button>
+      <button class="mob-age-btn" id="mobAgeBtn" onclick="ageUp()">
+        🎂<br><small>Age Up</small>
+      </button>
+      <button class="mob-nav-btn" onclick="openModal('activitiesModal')">
+        <span>🎯</span><label>Do</label>
+      </button>
+      <button class="mob-nav-btn" id="mobCareerBtn" onclick="openModal('careerModal')">
+        <span>💼</span><label>Career</label>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== SHARED MODALS ===== -->
 
   <!-- Choice Modal -->
   <div class="modal-overlay" id="choiceOverlay">
@@ -144,15 +175,15 @@
         <button class="act-btn" onclick="doActivity('exercise')"><span>🏋️</span><strong>Exercise</strong><small>Health +9, Looks +4</small></button>
         <button class="act-btn" onclick="doActivity('study')"><span>📚</span><strong>Study</strong><small>Smarts +11</small></button>
         <button class="act-btn" onclick="doActivity('meditate')"><span>🧘</span><strong>Meditate</strong><small>Happiness +10</small></button>
-        <button class="act-btn" onclick="doActivity('hobby')"><span>🎨</span><strong>Pursue Hobby</strong><small>Happiness +10</small></button>
+        <button class="act-btn" onclick="doActivity('hobby')"><span>🎨</span><strong>Hobby</strong><small>Happiness +10</small></button>
         <button class="act-btn" onclick="doActivity('read')"><span>📖</span><strong>Read</strong><small>Smarts +7</small></button>
-        <button class="act-btn" onclick="doActivity('cook')"><span>👨‍🍳</span><strong>Cook</strong><small>Health +5, Happy +8</small><em>$30</em></button>
+        <button class="act-btn" onclick="doActivity('cook')"><span>👨‍🍳</span><strong>Cook</strong><small>Health +5</small><em>$30</em></button>
         <button class="act-btn" onclick="doActivity('volunteer')"><span>❤️</span><strong>Volunteer</strong><small>Happiness +14</small></button>
-        <button class="act-btn" onclick="doActivity('party')"><span>🎉</span><strong>Party</strong><small>Happy +14, Health -7</small><em>$80</em></button>
-        <button class="act-btn" onclick="doActivity('spa')"><span>💆</span><strong>Spa Day</strong><small>Happy +12, Looks +6</small><em>$200</em></button>
+        <button class="act-btn" onclick="doActivity('party')"><span>🎉</span><strong>Party</strong><small>Happy +14</small><em>$80</em></button>
+        <button class="act-btn" onclick="doActivity('spa')"><span>💆</span><strong>Spa</strong><small>Happy +12, Looks +6</small><em>$200</em></button>
         <button class="act-btn" onclick="doActivity('therapist')"><span>🛋️</span><strong>Therapist</strong><small>Happiness +14</small><em>$180</em></button>
-        <button class="act-btn" onclick="doActivity('doctor')"><span>🏥</span><strong>See Doctor</strong><small>Health +18</small><em>$250</em></button>
-        <button class="act-btn" onclick="doActivity('vacation')"><span>✈️</span><strong>Vacation</strong><small>Happy +22, Health +8</small><em>$2,500</em></button>
+        <button class="act-btn" onclick="doActivity('doctor')"><span>🏥</span><strong>Doctor</strong><small>Health +18</small><em>$250</em></button>
+        <button class="act-btn" onclick="doActivity('vacation')"><span>✈️</span><strong>Vacation</strong><small>Happy +22</small><em>$2,500</em></button>
       </div>
     </div>
   </div>
@@ -190,9 +221,7 @@
     </div>
   </div>
 
-  <!-- Toast notification -->
   <div class="toast" id="toast"></div>
-
   <script src="/static/js/game.js"></script>
 </body>
 </html>

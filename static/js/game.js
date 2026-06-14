@@ -26,35 +26,68 @@ function renderAll() {
 
 function renderCharHeader() {
   const s = gameState;
-  document.getElementById('charAvatar').textContent = avatar(s);
-  document.getElementById('charName').textContent = `${s.name} ${s.last_name}`;
-  document.getElementById('charAge').textContent = `Age ${s.age}`;
-  document.getElementById('charStage').textContent = lifeStage(s.age);
-  document.getElementById('charCountry').textContent = countryFlag(s.country);
+  const av = avatar(s);
+  const nm = `${s.name} ${s.last_name}`;
+  const ag = `Age ${s.age}`;
+  const st = lifeStage(s.age);
+  const fl = countryFlag(s.country);
+
+  // Desktop
+  safeSet('charAvatar', av);
+  safeSet('charName', nm);
+  safeSet('charAge', ag);
+  safeSet('charStage', st);
+  safeSet('charCountry', fl);
+
+  // Mobile
+  safeSet('mobAvatar', av);
+  safeSet('mobName', nm);
+  safeSet('mobAge', ag);
+  safeSet('mobStage', st);
+  safeSet('mobFlag', fl);
+}
+
+function safeSet(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
 }
 
 function renderStats() {
   const s = gameState;
+
+  // Desktop bars
   setBar('healthBar', 'healthVal', s.health);
   setBar('happyBar', 'happyVal', s.happiness);
   setBar('smartsBar', 'smartsVal', s.smarts);
   setBar('looksBar', 'looksVal', s.looks);
 
-  document.getElementById('moneyVal').textContent = formatMoney(s.money);
+  // Mobile bars
+  setBar('mHealthBar', 'mHealthVal', s.health);
+  setBar('mHappyBar', 'mHappyVal', s.happiness);
+  setBar('mSmartsBar', 'mSmartsVal', s.smarts);
+  setBar('mLooksBar', 'mLooksVal', s.looks);
+
+  const fmt = formatMoney(s.money);
+  safeSet('moneyVal', fmt);
+  safeSet('mMoneyVal', fmt);
 
   const debtRow = document.getElementById('debtRow');
+  const mDebt = document.getElementById('mDebtSpan');
   if (s.debt > 0) {
-    debtRow.style.display = 'flex';
-    document.getElementById('debtVal').textContent = `${formatMoney(s.debt)} debt`;
+    if (debtRow) { debtRow.style.display = 'flex'; safeSet('debtVal', `${formatMoney(s.debt)} debt`); }
+    if (mDebt) { mDebt.style.display = 'inline'; safeSet('mDebtVal', formatMoney(s.debt)); }
   } else {
-    debtRow.style.display = 'none';
+    if (debtRow) debtRow.style.display = 'none';
+    if (mDebt) mDebt.style.display = 'none';
   }
 }
 
 function setBar(barId, valId, val) {
   const pct = Math.max(0, Math.min(100, val));
-  document.getElementById(barId).style.width = pct + '%';
-  document.getElementById(valId).textContent = Math.round(pct);
+  const bar = document.getElementById(barId);
+  const valEl = document.getElementById(valId);
+  if (bar) bar.style.width = pct + '%';
+  if (valEl) valEl.textContent = Math.round(pct);
 }
 
 function renderInfoCards() {
@@ -95,6 +128,10 @@ function renderInfoCards() {
   // Traits
   const tList = document.getElementById('traitsList');
   tList.innerHTML = (s.traits || []).map(t => `<span class="trait-chip">${t}</span>`).join('');
+
+  // Mobile traits
+  const mobTraits = document.getElementById('mobTraits');
+  if (mobTraits) mobTraits.innerHTML = tList.innerHTML;
 }
 
 function renderRelationsSummary() {
@@ -104,51 +141,67 @@ function renderRelationsSummary() {
   if (rels.parents) {
     const dad = rels.parents.father;
     const mom = rels.parents.mother;
-    document.getElementById('dadName').textContent = dad.name.split(' ')[0];
-    document.getElementById('dadBar').style.width = (dad.relationship || 70) + '%';
-    document.getElementById('momName').textContent = mom.name.split(' ')[0];
-    document.getElementById('momBar').style.width = (mom.relationship || 70) + '%';
+    const dadEl = document.getElementById('dadName');
+    const momEl = document.getElementById('momName');
+    if (dadEl) { dadEl.textContent = dad.name.split(' ')[0]; document.getElementById('dadBar').style.width = (dad.relationship || 70) + '%'; }
+    if (momEl) { momEl.textContent = mom.name.split(' ')[0]; document.getElementById('momBar').style.width = (mom.relationship || 70) + '%'; }
   }
 
   const spouseRow = document.getElementById('spouseRow');
-  if (rels.spouse && rels.spouse.alive) {
-    spouseRow.style.display = 'flex';
-    document.getElementById('spouseName').textContent = rels.spouse.name.split(' ')[0];
-    document.getElementById('spouseBar').style.width = (rels.spouse.relationship || 80) + '%';
-  } else {
-    spouseRow.style.display = 'none';
+  if (spouseRow) {
+    if (rels.spouse && rels.spouse.alive) {
+      spouseRow.style.display = 'flex';
+      safeSet('spouseName', rels.spouse.name.split(' ')[0]);
+      document.getElementById('spouseBar').style.width = (rels.spouse.relationship || 80) + '%';
+    } else {
+      spouseRow.style.display = 'none';
+    }
   }
 
   const childrenRows = document.getElementById('childrenRows');
-  childrenRows.innerHTML = (rels.children || []).slice(0, 3).map(c =>
-    `<div class="rel-item">
-       <span class="rel-icon">${c.gender === 'male' ? '👦' : '👧'}</span>
-       <span class="rel-name">${c.name}</span>
-       <div class="rel-bar"><div class="rel-fill" style="width:${c.relationship || 80}%"></div></div>
-     </div>`
-  ).join('');
+  if (childrenRows) {
+    childrenRows.innerHTML = (rels.children || []).slice(0, 3).map(c =>
+      `<div class="rel-item">
+         <span class="rel-icon">${c.gender === 'male' ? '👦' : '👧'}</span>
+         <span class="rel-name">${c.name}</span>
+         <div class="rel-bar"><div class="rel-fill" style="width:${c.relationship || 80}%"></div></div>
+       </div>`
+    ).join('');
+  }
 }
 
 function renderLog() {
   const log = gameState.life_log || [];
-  const container = document.getElementById('lifeLog');
+  const logHtml = log.length === 0
+    ? '<div class="log-empty">Tap Age Up to begin your life!</div>'
+    : log.slice().reverse().map(ev =>
+        `<div class="log-event ${ev.type || 'neutral'}">
+           <div class="log-emoji">${ev.emoji || '📌'}</div>
+           <div class="log-body">
+             <div class="log-age">Age ${ev.age}</div>
+             <div class="log-text">${ev.text}</div>
+           </div>
+         </div>`
+      ).join('');
 
-  if (log.length === 0) {
-    container.innerHTML = '<div class="log-empty">Your story begins when you age up →</div>';
-    return;
-  }
+  // Desktop log
+  const desktopLog = document.getElementById('lifeLog');
+  if (desktopLog) desktopLog.innerHTML = logHtml;
 
-  container.innerHTML = log.slice().reverse().map(ev =>
-    `<div class="log-event ${ev.type || 'neutral'}">
-       <div class="log-emoji">${ev.emoji || '📌'}</div>
-       <div class="log-body">
-         <div class="log-age">Age ${ev.age}</div>
-         <div class="log-text">${ev.text}</div>
-       </div>
-     </div>`
-  ).join('');
+  // Mobile log
+  const mobLog = document.getElementById('mobLog');
+  if (mobLog) mobLog.innerHTML = logHtml;
 
-  document.getElementById('logCount').textContent = `${log.length} event${log.length !== 1 ? 's' : ''}`;
+  const count = `${log.length} event${log.length !== 1 ? 's' : ''}`;
+  safeSet('logCount', count);
+  safeSet('mobLogCount', count);
+}
+
+function toggleMobStats() {
+  const panel = document.getElementById('mobStatsPanel');
+  const btn = document.getElementById('statsToggleBtn');
+  panel.classList.toggle('open');
+  btn.classList.toggle('active');
 }
 
 function toggleButtons() {
@@ -163,8 +216,9 @@ function toggleButtons() {
 /* ===== AGE UP ===== */
 async function ageUp() {
   const btn = document.getElementById('ageUpBtn');
-  btn.disabled = true;
-  btn.textContent = '⏳ Aging...';
+  const mobBtn = document.getElementById('mobAgeBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Aging...'; }
+  if (mobBtn) { mobBtn.disabled = true; }
 
   const res = await fetch('/api/age_up', { method: 'POST' });
   const data = await res.json();
@@ -188,8 +242,8 @@ async function ageUp() {
   }
 
   renderAll();
-  btn.disabled = false;
-  btn.textContent = '🎂 Age Up';
+  if (btn) { btn.disabled = false; btn.textContent = '🎂 Age Up'; }
+  if (mobBtn) { mobBtn.disabled = false; }
 }
 
 function showNewEvents(events) {
