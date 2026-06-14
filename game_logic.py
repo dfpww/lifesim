@@ -147,13 +147,13 @@ EVENTS = {
         },
         {
             'id': 'candy_money',
-            'text': 'You found $20 on the sidewalk on the way to school!',
+            'text': 'You found £20 on the pavement on the way to school!',
             'emoji': '💵',
             'type': 'choice',
             'choices': [
-                {'text': '👮 Turn it in', 'effects': {'happiness': 8}, 'outcome': 'You turned it in at the office. Nobody claimed it, so they gave it back to you!'},
-                {'text': '🍬 Spend it on candy', 'effects': {'happiness': 10, 'health': -5}, 'outcome': 'You bought an obscene amount of candy. Tummy ache was worth it.'},
-                {'text': '💰 Keep it quietly', 'effects': {'happiness': 5}, 'outcome': 'Finders keepers. You felt a tiny bit guilty but enjoyed the cash.'},
+                {'text': '👮 Turn it in', 'effects': {'happiness': 8, 'money': 20}, 'outcome': 'You turned it in at the office. Nobody claimed it, so they let you keep it! +£20'},
+                {'text': '🍬 Spend it on sweets', 'effects': {'happiness': 10, 'health': -5, 'money': 0}, 'outcome': 'You bought an obscene amount of sweets. Tummy ache was worth it.'},
+                {'text': '💰 Pocket it', 'effects': {'happiness': 5, 'money': 20}, 'outcome': 'Finders keepers. £20 richer and only a tiny bit guilty.'},
             ]
         },
         {
@@ -184,7 +184,15 @@ EVENTS = {
         {'id': 'prom', 'text': 'Prom night! An unforgettable evening with music, dancing, and drama.', 'effects': {'happiness': 16}, 'emoji': '🎭', 'type': 'good'},
         {'id': 'social_drama', 'text': 'Your friend group exploded in drama. Everyone took sides.', 'effects': {'happiness': -12}, 'emoji': '😱', 'type': 'bad'},
         {'id': 'first_job', 'text': 'You landed your first part-time job at a coffee shop!', 'effects': {'happiness': 10, 'smarts': 3}, 'emoji': '☕', 'type': 'good'},
-        {'id': 'drivers_license', 'text': 'You passed your driving test on the first try! Total freedom!', 'effects': {'happiness': 16}, 'emoji': '🚗', 'type': 'milestone'},
+        {
+            'id': 'drivers_license',
+            'text': 'You\'re 17 — time to take your driving theory test!',
+            'emoji': '🚗', 'type': 'driving_test', 'min_age': 17,
+            'choices': [
+                {'text': 'Pass', 'effects': {'happiness': 20}, 'outcome': 'You passed your driving theory test! You can now book your practical. Freedom is coming!'},
+                {'text': 'Fail', 'effects': {'happiness': -8}, 'outcome': 'You failed the theory test. You can retake it next year. Embarrassing.'},
+            ]
+        },
         {'id': 'fender_bender', 'text': 'You reversed into a parked car. Your parents were furious.', 'effects': {'happiness': -12, 'health': -3}, 'emoji': '💥', 'type': 'bad'},
         {'id': 'scholarship', 'text': 'A scholarship offer arrived in the mail! Your hard work paid off!', 'effects': {'happiness': 16, 'smarts': 5}, 'emoji': '🎓', 'type': 'good'},
         {'id': 'detention', 'text': 'You talked back to a teacher and spent a week in detention.', 'effects': {'happiness': -6}, 'emoji': '😠', 'type': 'bad'},
@@ -573,15 +581,20 @@ class GameEngine:
         year_events = []
         pending_choices = []
 
+        age = char.age
         available = [e for e in EVENTS.get(bracket, [])
-                     if not self._recently_seen(e['id'])]
+                     if not self._recently_seen(e['id'])
+                     and age >= e.get('min_age', 0)
+                     and age <= e.get('max_age', 150)]
         if not available:
-            available = EVENTS.get(bracket, [])
+            available = [e for e in EVENTS.get(bracket, [])
+                         if age >= e.get('min_age', 0)
+                         and age <= e.get('max_age', 150)]
 
         picks = random.sample(available, min(random.randint(2, 4), len(available)))
 
         for ev in picks:
-            if ev.get('type') == 'choice':
+            if ev.get('type') in ('choice', 'driving_test'):
                 pending_choices.append(ev)
             else:
                 char.apply(ev.get('effects', {}))

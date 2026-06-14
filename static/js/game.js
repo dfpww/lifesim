@@ -248,29 +248,124 @@ async function ageUp() {
 
 function showNewEvents(events) {
   if (!events || events.length === 0) return;
-  const container = document.getElementById('lifeLog');
-  const empty = container.querySelector('.log-empty');
-  if (empty) empty.remove();
 
-  events.forEach(ev => {
-    const el = document.createElement('div');
-    el.className = `log-event ${ev.type || 'neutral'} new-event`;
-    el.innerHTML = `
-      <div class="log-emoji">${ev.emoji || '📌'}</div>
-      <div class="log-body">
-        <div class="log-age">Age ${ev.age}</div>
-        <div class="log-text">${ev.text}</div>
-      </div>`;
-    container.prepend(el);
+  ['lifeLog', 'mobLog'].forEach(logId => {
+    const container = document.getElementById(logId);
+    if (!container) return;
+    const empty = container.querySelector('.log-empty');
+    if (empty) empty.remove();
+
+    events.forEach(ev => {
+      const el = document.createElement('div');
+      el.className = `log-event ${ev.type || 'neutral'} new-event`;
+      el.innerHTML = `
+        <div class="log-emoji">${ev.emoji || '📌'}</div>
+        <div class="log-body">
+          <div class="log-age">Age ${ev.age}</div>
+          <div class="log-text">${ev.text}</div>
+        </div>`;
+      container.prepend(el);
+    });
   });
 
-  document.getElementById('logCount').textContent = `${gameState.life_log.length} events`;
+  const count = `${gameState.life_log.length} events`;
+  safeSet('logCount', count);
+  safeSet('mobLogCount', count);
+}
+
+/* ===== DRIVING TEST ===== */
+const DRIVING_QUESTIONS = [
+  { q: 'What does a red traffic light mean?', options: ['Stop completely', 'Slow down', 'Speed up to clear the junction', 'Sound your horn'], correct: 0 },
+  { q: 'What is the national speed limit on a single carriageway road?', options: ['60 mph', '40 mph', '70 mph', '50 mph'], correct: 0 },
+  { q: 'When must you use your hazard lights?', options: ['When broken down or causing a temporary obstruction', 'When you are running late', 'To thank another driver', 'When parking on double yellows briefly'], correct: 0 },
+  { q: 'An ambulance is behind you with lights and sirens on. What should you do?', options: ['Pull over safely and let it pass', 'Speed up so it can follow you', 'Ignore it and maintain your speed', 'Flash your hazard lights and stop anywhere'], correct: 0 },
+  { q: 'What does a yellow box junction mean?', options: ['Do not enter unless your exit is clear', 'Slow down to 20 mph', 'Give way to oncoming traffic', 'No stopping at any time'], correct: 0 },
+  { q: 'At a zebra crossing, when must you give way?', options: ['When a pedestrian has stepped onto the crossing', 'Only when the pedestrian is halfway across', 'When there are traffic lights showing', 'Only during school hours'], correct: 0 },
+  { q: 'What is the minimum legal tread depth for car tyres?', options: ['1.6mm', '3mm', '2mm', '4mm'], correct: 0 },
+  { q: 'You are driving on a motorway. The right lane is for?', options: ['Overtaking only', 'Fast driving at any time', 'HGVs and coaches', 'Any vehicle doing over 60 mph'], correct: 0 },
+  { q: 'What should you do before moving off from a parked position?', options: ['Check mirrors, signal, then check blind spot', 'Signal then go', 'Just check the left mirror', 'Check the sat-nav'], correct: 0 },
+  { q: 'What does a flashing amber light at a pelican crossing mean?', options: ['Give way to pedestrians on the crossing', 'Stop — pedestrians have priority', 'Proceed — the lights are about to change', 'Sound your horn to warn pedestrians'], correct: 0 },
+];
+
+let drivingTestActive = false;
+let drivingScore = 0;
+let drivingQuestions = [];
+let drivingQIdx = 0;
+let drivingEventId = '';
+
+function startDrivingTest(eventId) {
+  drivingEventId = eventId;
+  drivingScore = 0;
+  drivingQIdx = 0;
+  drivingQuestions = [...DRIVING_QUESTIONS].sort(() => Math.random() - 0.5).slice(0, 4);
+  drivingTestActive = true;
+  showDrivingQuestion();
+}
+
+function showDrivingQuestion() {
+  const q = drivingQuestions[drivingQIdx];
+  const total = drivingQuestions.length;
+  document.getElementById('choiceEmoji').textContent = '🚗';
+  document.getElementById('choiceText').innerHTML =
+    `<small style="color:var(--text-muted)">Theory Test · Question ${drivingQIdx + 1} of ${total}</small><br>${q.q}`;
+  const wrap = document.getElementById('choicesWrap');
+  wrap.innerHTML = q.options.map((opt, i) =>
+    `<button class="choice-btn" onclick="answerDriving(${i})">${opt}</button>`
+  ).join('');
+}
+
+async function answerDriving(idx) {
+  const q = drivingQuestions[drivingQIdx];
+  const correct = idx === q.correct;
+  if (correct) drivingScore++;
+  drivingQIdx++;
+
+  if (drivingQIdx < drivingQuestions.length) {
+    // Flash feedback then next question
+    const btns = document.querySelectorAll('#choicesWrap .choice-btn');
+    btns[idx].style.borderColor = correct ? 'var(--green)' : 'var(--red)';
+    btns[idx].style.background = correct ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)';
+    if (!correct) btns[q.correct].style.borderColor = 'var(--green)';
+    btns.forEach(b => b.disabled = true);
+    await new Promise(r => setTimeout(r, 700));
+    showDrivingQuestion();
+  } else {
+    closeModal('choiceOverlay');
+    drivingTestActive = false;
+    const passed = drivingScore >= 3;
+    await resolveDrivingTest(passed);
+  }
+}
+
+async function resolveDrivingTest(passed) {
+  const effects = passed ? { happiness: 20 } : { happiness: -8 };
+  const outcome = passed
+    ? `You scored ${drivingScore}/${drivingQuestions.length} — PASSED! 🎉 You've got your licence!`
+    : `You scored ${drivingScore}/${drivingQuestions.length} — FAILED. You can retake it next year.`;
+
+  const res = await fetch('/api/choice', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ event_id: drivingEventId, choice_idx: passed ? 0 : 1 })
+  });
+  const data = await res.json();
+  gameState = data.character;
+
+  showToast(outcome, passed ? 'success' : 'error');
+  showNewEvents([{ age: gameState.age, text: outcome, emoji: passed ? '🚗' : '😞', type: passed ? 'milestone' : 'bad' }]);
+  renderAll();
+  if (choiceQueue.length > 0) setTimeout(showNextChoice, 600);
 }
 
 /* ===== CHOICES ===== */
 function showNextChoice() {
   if (choiceQueue.length === 0) return;
   const ev = choiceQueue.shift();
+  if (ev.type === 'driving_test') {
+    openModal('choiceOverlay');
+    startDrivingTest(ev.id);
+    return;
+  }
   showChoiceModal(ev);
 }
 
