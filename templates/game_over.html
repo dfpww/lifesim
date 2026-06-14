@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Over — LifeSim</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="splash-page">
+  <div class="splash-container">
+    <div class="splash-glow" style="background: radial-gradient(ellipse at center, rgba(100,100,200,0.3) 0%, transparent 70%)"></div>
+    <div class="splash-content">
+      <div class="logo-wrap">
+        <span class="logo-emoji">💀</span>
+        <h1 class="logo-text">Game <span class="logo-accent">Over</span></h1>
+      </div>
+
+      <div class="death-card">
+        <div class="death-avatar">{{ char.get('gender','male') == 'male' and '👴' or '👵' }}</div>
+        <h2>{{ char.name }} {{ char.last_name }}</h2>
+        <p class="death-lifespan">{{ char.age }} years old</p>
+        <p class="death-cause">Cause of death: <em>{{ char.cause_of_death or 'unknown' }}</em></p>
+        <p class="death-country">{{ char.country }}</p>
+      </div>
+
+      <div class="life-summary">
+        <h3>Life Summary</h3>
+        <div class="summary-grid">
+          <div class="sum-item"><span>❤️</span><strong>{{ char.health }}</strong><small>Final Health</small></div>
+          <div class="sum-item"><span>😊</span><strong>{{ char.happiness }}</strong><small>Final Happiness</small></div>
+          <div class="sum-item"><span>🧠</span><strong>{{ char.smarts }}</strong><small>Smarts</small></div>
+          <div class="sum-item"><span>✨</span><strong>{{ char.looks }}</strong><small>Looks</small></div>
+          <div class="sum-item"><span>💰</span><strong>${{ "{:,.0f}".format(char.money) }}</strong><small>Money</small></div>
+          <div class="sum-item"><span>📜</span><strong>{{ char.life_log|length }}</strong><small>Life Events</small></div>
+        </div>
+
+        {% if char.career and char.career.job %}
+        <div class="sum-career">
+          💼 Worked as a <strong>{{ char.career.job }}</strong>
+          {% if char.career.company %} at {{ char.career.company }}{% endif %}
+        </div>
+        {% endif %}
+
+        {% if char.education and char.education.university %}
+        <div class="sum-edu">
+          🎓 Studied <strong>{{ char.education.major or 'General Studies' }}</strong> at {{ char.education.university }}
+        </div>
+        {% endif %}
+
+        {% if char.relationships.spouse %}
+        <div class="sum-rel">
+          💑 Married to <strong>{{ char.relationships.spouse.name }}</strong>
+        </div>
+        {% endif %}
+
+        {% if char.relationships.children %}
+        <div class="sum-rel">
+          👨‍👩‍👧 Had <strong>{{ char.relationships.children|length }}</strong> child{{ char.relationships.children|length != 1 and 'ren' or '' }}
+        </div>
+        {% endif %}
+
+        <div class="sum-traits">
+          Traits: {% for t in char.traits %}<span class="trait-chip">{{ t }}</span>{% endfor %}
+        </div>
+      </div>
+
+      <a href="/new_game" class="btn-primary btn-xl">🎲 Live Again</a>
+      <a href="/" class="btn-secondary" style="margin-top:10px; display:block; text-align:center; padding:12px;">🏠 Main Menu</a>
+    </div>
+  </div>
+</body>
+</html>

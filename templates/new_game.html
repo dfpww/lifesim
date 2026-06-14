@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Your Character — LifeSim</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="splash-page">
+  <div class="splash-container">
+    <div class="splash-glow"></div>
+    <div class="create-wrap">
+      <a href="/" class="back-link">← Back</a>
+      <h2 class="create-title">Who are you?</h2>
+      <p class="create-sub">Create your character — or leave it to fate.</p>
+
+      <form action="/new_game" method="POST" id="createForm">
+
+        <!-- Avatar preview -->
+        <div class="avatar-preview" id="avatarPreview">👶</div>
+
+        <!-- Name -->
+        <div class="form-group">
+          <label>Name <span class="optional">(optional — we'll pick one)</span></label>
+          <input type="text" name="name" id="nameInput" placeholder="Enter a name..." maxlength="30"
+                 class="form-input" autocomplete="off">
+        </div>
+
+        <!-- Gender -->
+        <div class="form-group">
+          <label>Gender</label>
+          <div class="toggle-group">
+            <label class="toggle-opt active" id="maleLabel">
+              <input type="radio" name="gender" value="male" checked hidden>
+              <span>👨 Male</span>
+            </label>
+            <label class="toggle-opt" id="femaleLabel">
+              <input type="radio" name="gender" value="female" hidden>
+              <span>👩 Female</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Country -->
+        <div class="form-group">
+          <label>Country of Birth</label>
+          <select name="country" class="form-select" id="countrySelect">
+            {% for c in countries %}
+            <option value="{{ c }}">{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <button type="submit" class="btn-primary btn-xl btn-block">
+          🌟 Start Your Life
+        </button>
+        <button type="button" onclick="randomize()" class="btn-secondary btn-block">
+          🎲 Randomize Everything
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const maleLabel = document.getElementById('maleLabel');
+    const femaleLabel = document.getElementById('femaleLabel');
+    const avatar = document.getElementById('avatarPreview');
+
+    maleLabel.addEventListener('click', () => {
+      maleLabel.classList.add('active');
+      femaleLabel.classList.remove('active');
+      avatar.textContent = '👶';
+    });
+    femaleLabel.addEventListener('click', () => {
+      femaleLabel.classList.add('active');
+      maleLabel.classList.remove('active');
+      avatar.textContent = '👶';
+    });
+
+    const maleNames = ['James','Oliver','William','Noah','Liam','Benjamin','Lucas','Mason','Ethan','Alexander','Ryan','Nathan'];
+    const femaleNames = ['Emma','Olivia','Ava','Isabella','Sophia','Mia','Charlotte','Amelia','Harper','Grace','Lily','Zoey'];
+    const countries = Array.from(document.getElementById('countrySelect').options).map(o => o.value);
+
+    function randomize() {
+      const isMale = Math.random() > 0.5;
+      if (isMale) {
+        maleLabel.click();
+        document.getElementById('nameInput').value = maleNames[Math.floor(Math.random()*maleNames.length)];
+      } else {
+        femaleLabel.click();
+        document.getElementById('nameInput').value = femaleNames[Math.floor(Math.random()*femaleNames.length)];
+      }
+      const sel = document.getElementById('countrySelect');
+      sel.selectedIndex = Math.floor(Math.random() * sel.options.length);
+    }
+  </script>
+</body>
+</html>
