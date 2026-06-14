@@ -801,8 +801,8 @@ body {
 /* ===== MOBILE LAYOUT ===== */
 .mobile-layout {
   flex-direction: column;
-  height: 100dvh;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   background: var(--bg);
 }
@@ -892,10 +892,10 @@ body {
   align-items: center;
   justify-content: space-around;
   padding: 8px 12px 20px;
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
   background: var(--surface);
   border-top: 1px solid var(--border);
   flex-shrink: 0;
-  padding-bottom: max(20px, env(safe-area-inset-bottom));
 }
 .mob-nav-btn {
   display: flex;
@@ -968,4 +968,5 @@ body {
   .modal-overlay { align-items: flex-end; padding: 0; }
   .choice-modal { border-radius: var(--radius); margin: 16px; }
   .activities-grid { grid-template-columns: 1fr 1fr; }
+  .toast { bottom: calc(90px + env(safe-area-inset-bottom)); }
 }
